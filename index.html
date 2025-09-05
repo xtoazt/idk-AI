@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ZukiJourney Chat</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #111;
+      color: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-container {
+      width: 90%;
+      max-width: 700px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #333;
+      background: #000;
+    }
+    .chat-header {
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.2rem;
+      border-bottom: 1px solid #333;
+      color: #ccc;
+      letter-spacing: 1px;
+    }
+    .chat-box {
+      flex-grow: 1;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .message {
+      max-width: 70%;
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+    .user {
+      align-self: flex-end;
+      background: #222;
+      border: 1px solid #444;
+      color: #eee;
+    }
+    .assistant {
+      align-self: flex-start;
+      background: #111;
+      border: 1px solid #333;
+      color: #ccc;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #333;
+    }
+    .chat-input input {
+      flex-grow: 1;
+      padding: 0.75rem;
+      border: none;
+      background: #111;
+      color: #eee;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .chat-input button {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      background: #222;
+      color: #eee;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .chat-input button:hover {
+      background: #333;
+    }
+    /* Subtle scrollbar */
+    .chat-box::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-box::-webkit-scrollbar-thumb {
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">ZukiJourney Chat</div>
+    <div id="chat-box" class="chat-box"></div>
+    <form id="chat-form" class="chat-input">
+      <input id="user-input" type="text" placeholder="Type your message..." required />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import OpenAI from "https://cdn.jsdelivr.net/npm/openai@4.0.0/dist/openai.min.js";
+
+    // ⚠️ Replace this with your own key locally (don’t expose in production!)
+    const client = new OpenAI({
+      baseURL: "https://api.zukijourney.com/v1",
+      apiKey: "zu-754e7f37b406faaadcf3fcee54061b27",
+      dangerouslyAllowBrowser: true,
+    });
+
+    const chatBox = document.getElementById("chat-box");
+    const chatForm = document.getElementById("chat-form");
+    const userInput = document.getElementById("user-input");
+
+    function addMessage(role, text) {
+      const msg = document.createElement("div");
+      msg.className = "message " + role;
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      addMessage("user", message);
+      userInput.value = "";
+
+      try {
+        const response = await client.chat.completions.create({
+          model: "zukigm-1",
+          messages: [{ role: "user", content: message }],
+        });
+        const reply = response.choices[0].message.content;
+        addMessage("assistant", reply);
+      } catch (err) {
+        console.error(err);
+        addMessage("assistant", "⚠️ Error: Could not connect to API.");
+      }
+    });
+  </script>
+</body>
+</html>
